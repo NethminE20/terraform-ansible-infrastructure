@@ -1,26 +1,15 @@
-resource "docker_network" "dev_network" {
-  name = "${var.environment}-network"
+module "network" {
+  source = "../../modules/docker_network"
+
+  network_name = "${var.environment}-network"
 }
 
-resource "docker_image" "nginx_image" {
-  name         = "nginx:alpine"
-  keep_locally = true
-}
+module "nginx" {
+  source = "../../modules/nginx_container"
 
-resource "docker_container" "nginx_container" {
-  name  = var.nginx_container_name
-  image = docker_image.nginx_image.image_id
-
-  restart = "unless-stopped"
-  memory  = 128
-
-  networks_advanced {
-    name = docker_network.dev_network.name
-  }
-
-  ports {
-    internal = 80
-    external = var.nginx_external_port
-    ip       = "127.0.0.1"
-  }
+  container_name = var.nginx_container_name
+  network_name   = module.network.network_name
+  external_port  = var.nginx_external_port
+  memory_mb      = var.nginx_memory_mb
+  environment    = var.environment
 }

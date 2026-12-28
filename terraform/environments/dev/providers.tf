@@ -1,3 +1,3 @@
 provider "docker" {
-  host = "unix:///home/nethmin/.docker/desktop/docker.sock"
+  host = var.docker_host
 }

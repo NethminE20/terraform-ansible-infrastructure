@@ -1,0 +1,17 @@
+---
+- name: Configure Nginx Docker containers
+  hosts: nginx_servers
+  gather_facts: false
+
+  roles:
+    - role: nginx_config
+
+  post_tasks:
+    - name: Verify Nginx health endpoint
+      ansible.builtin.uri:
+        url: "http://localhost:{{ nginx_port }}/health"
+        status_code: 200
+        return_content: true
+      delegate_to: localhost
+      register: health_check
+      failed_when: "'healthy' not in health_check.content"
